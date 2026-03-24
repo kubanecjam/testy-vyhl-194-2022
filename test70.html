@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <title>Test číslo 70</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f7f9; padding: 20px; line-height: 1.5; }
+        .container { max-width: 900px; margin: auto; background: white; padding: 40px; border-radius: 10px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; text-align: center; border-bottom: 3px solid #3498db; padding-bottom: 15px; }
+        .q-block { margin-bottom: 30px; padding: 20px; border: 1px solid #eee; border-radius: 8px; position: relative; }
+        .q-text { font-weight: bold; font-size: 1.1em; margin-bottom: 15px; display: block; }
+        .options { list-style: none; padding: 0; }
+        .options li { margin-bottom: 10px; display: flex; align-items: flex-start; padding: 5px; border-radius: 4px; }
+        input { margin-top: 5px; margin-right: 12px; transform: scale(1.3); cursor: pointer; }
+        label { cursor: pointer; width: 100%; }
+        button { position: sticky; bottom: 20px; width: 100%; padding: 20px; background: #2980b9; color: white; border: none; border-radius: 8px; font-size: 1.3em; font-weight: bold; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.3); z-index: 100; }
+        button:hover { background: #3498db; }
+        
+        /* Barvy po vyhodnocení */
+        .correct { background: #e8f5e9 !important; border-color: #2ecc71 !important; }
+        .wrong { background: #ffebee !important; border-color: #e74c3c !important; }
+        .highlight-correct { background: #fff59d !important; font-weight: bold; } /* Žluté zvýraznění správné odpovědi u chyby */
+        
+        #res { display: none; padding: 25px; margin-top: 20px; border-radius: 8px; text-align: center; font-size: 1.6em; font-weight: bold; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Testové otázky ke zkoušce (test číslo 70)</h1>
+<a href="index.html" style="text-decoration:none; color:#3498db;">← Zpět na výběr</a>
+    <form id="quiz">
+        <div id="questions-area"></div>
+        <button type="button" onclick="checkAnswers()">VYHODNOTIT A UKÁZAT CHYBY</button>
+    </form>
+    <div id="res"></div>
+</div>
+
+<script>
+const quizData = [
+    {id:10, q:"Pro účely proškolení osob poučených (§ 4 nařízení vlády č. 194/2022 Sb.) se stanoví obsah a časový rozsah poučení", a:"b", o:["podle tabulky uvedené v zákoníku práce", "s ohledem na charakter a rozsah činnosti, kterou mají osoby poučené vykonávat", "s ohledem na počet školených pracovníků"]},
+    {id:14, q:"Kvalifikaci podle § 6 „elektrotechnik“ může získat po úspěšném složení předepsané zkoušky", a:"bc", o:["osoba, která dokončila alespoň půl roku z vysokoškolského studia oboru elektro", "osoba, která má odbornou kvalifikaci (dokončené vzdělání) v oboru elektro", "osoba, která má praxi stanovenou místním provozním bezpečnostním předpisem"]},
+    {id:29, q:"Aby mohl být výsledek písemné části zkoušky vyhodnocen stupněm „vyhověl“, musí mít zkoušený", a:"b", o:["minimálně 70% správných odpovědí", "minimálně 80% správných odpovědí", "všechny odpovědi správně"]},
+    {id:50, q:"Před zahájením zkoušky musí žadatel předložit předsedovi komise", a:"a", o:["doklad o odborné nebo profesní kvalifikaci a doklad prokazující délku praxe", "kopii dokladu o vzdělání, která nemusí být úředně ověřena", "čestné prohlášení, že má odborné vzdělání odpovídající požadované kvalifikaci"]},
+
+    {id:58, q:"Při práci na neizolovaných vodičích el. sítě, u kterých je nebezpečí zásahu bleskem, se musí práce ukončit", a:"ab", o:["pokud se blýská", "pokud je slyšet hřmění", "pokud teplota vzduchu překročí 25°C"]},
+
+    {id:68, q:"U zařízení nízkého napětí, pokud je pojistka uložena v přístroji, který chrání osobu před přímým dotykem a možností účinku zkratu, může její výměnu vykonat", a:"a", o:["osoba seznámená bez ověření napětí", "osoba poučená, ale až po ověření vypnutého stavu", "pouze osoba znalá"]},
+
+    {id:84, q:"Veškeré nářadí a ochranné prostředky pro práci na elektrickém zařízení musí být", a:"c", o:["uloženy v uzamčené skříňce", "uloženy u vedoucího práce", "udržované ve stavu vhodném pro toto použití"]},
+
+    {id:94, q:"Školení, instruktáž a zácvik prováděné prokazatelně musí být doloženy záznamem, ze kterého je patrno, co bylo předmětem poučení, a který", a:"c", o:["stačí podepsat pouze osobou, která školení prováděla", "stačí podepsat pouze osobou, která byla školena", "musí být podepsán školícím i školeným"]},
+
+    {id:100, q:"Práce na elektrickém zařízení má být zastavena", a:"ab", o:["při husté mlze", "za silného větru", "v noci"]},
+
+    {id:137, q:"Funkční malé napětí (FELV)", a:"ac", o:["nesmí být vyšší než AC 50 V", "nesmí být vyšší než AC 12 V", "nesmí být vyšší než DC 120 V"]},
+
+    {id:146, q:"Zdrojem napětí pro obvod SELV může být", a:"ac", o:["bezpečnostní ochranný transformátor (podle ČSN EN 61558-2-6)", "autotransformátor se vstupem na vyšší napětí než je výstup SELV", "elektrochemický zdroj (např. baterie)"]},
+
+    {id:165, q:"Elektrická zařízení, která mají dvojitou nebo zesílenou izolaci se z hlediska ochrany nazývají", a:"b", o:["zařízení třídy ochrany I", "zařízení třídy ochrany II", "zařízení třídy ochrany III"]},
+
+    {id:169, q:"Při použití ochrany kryty nebo přepážkami musí být živé části uvnitř krytů nebo za přepážkami, které zajišťují krytí", a:"a", o:["alespoň IP XXB nebo IP 2X", "alespoň IP XXC nebo IP 3X", "alespoň IP XXD nebo IP 4X"]},
+
+    {id:184, q:"Stejnosměrné napětí se považuje za napětí bez zvlnění, pokud efektivní hodnota zvlnění nepřesahuje", a:"a", o:["10% jeho stejnosměrné složky", "15% jeho stejnosměrné složky", "20 % jeho stejnosměrné složky"]},
+
+    {id:186, q:"V instalaci, kde je použita ochrana automatickým odpojením od zdroje,", a:"a", o:["mohou být také použita zařízení třídy ochrany II", "nesmí být použita žádná zařízení třídy ochrany II", "musí být použita pouze zařízení třídy ochrany II"]},
+
+    {id:210, q:"Nekryté kovové oplocení kolem elektrických stanic", a:"c", o:["nesmí být uzemněno", "nemusí být uzemněno", "musí být uzemněno"]},
+    {id:218, q:"Při ochraně automatickým odpojením od zdroje u sítí TN musí být všechny neživé části instalace spojeny s uzemněným bodem sítě prostřednictvím", a:"a", o:["ochranných vodičů", "pomocného zemniče", "neuzemněného pospojování"]},
+    {id:229, q:"Odpor uzemnění nulového bodu (uzlu) zdroje v sítích TN nemá být větší než", a:"a", o:["5 Ω, ve ztížených půdních podmínkách 15 Ω", "15 Ω", "20 Ω"]},
+    {id:239, q:"Všechny neživé části v sítích TT, které jsou společně chráněné stejným ochranným přístrojem, se musí spojit ochrannými vodiči", a:"a", o:["se zemničem, který je pro všechny tyto neživé části společný", "k samostatným zemničům, které nesmí být propojeny", "k samostatným zemničům, které mohou být po dvojicích spojovány"]},
+    {id:270, q:"Na obrázku je nakreslena síť", a:"c",o:["TN-S", "TT", "IT"]},
+
+
+    {id:289, q:"Umělé dýchání lze ukončit", a:"bc", o:["pokud postižený nezačne do 30 minut dýchat sám", "když postižený začne dýchat sám", "na pokyn lékaře"]},
+    {id:292, q:"Označte správný postup při poskytování první pomoci při úrazech elektřinou", a:"b", o:["1, 2, 4, 3, 5", "1, 4, 5, 3, 2", "1, 5, 4, 3, 2"]},
+    {id:294, q:"Před zahájením nepřímé srdeční masáže", a:"c", o:["musíme postiženého uložit rovně na záda na rovnou a měkkou podložku", "musíme dát postiženému napít", "musíme postiženého uložit rovně na záda na rovnou a pevnou podložku"]},
+    {id:296, q:"Při provádění nepřímé srdeční masáže je nutno stlačovat hrudní kost", a:"ac", o:["do hloubky nejméně 5 cm", "maximálně do hloubky 2 cm, aby nedošlo k poškození hrudní kosti", "s frekvencí 100 až 120 stlačení za minutu"]},
+    {id:304, q:"Prozatímní elektrická zařízení jsou taková, která z důvodů předpokládané krátké doby trvání", a:"a", o:["není ekonomicky nutné provádět tak důkladně, jako zařízení určená k trvalému užívání", "nemusí být zřizována pracovníky s předepsanou elektrotechnickou kvalifikací", "nemusí mít žádné krytí proti vniknutí vody"]},
+    {id:312, q:"Pokud prozatímní el. zařízení na staveništi není z provozních nebo bezpečnostních důvodů zapotřebí", a:"b", o:["doporučuje se vypínat", "musí se vypínat", "nesmí se vypínat dříve, než skončí pracovní doba"]},
+    {id:361, q:"Kolik svítidel se smí připojit na jeden světelný obvod?", a:"c", o:["5", "10", "tolik, aby součet jejich jmenovitých proudů nepřekročil jmenovitý proud jistícího přístroje obvodu"]},
+    {id:371, q:"V budovách, kde je zaveden plyn, nesmí být instalovány", a:"a", o:["jiskřící zvonky (tj. zvonky s přerušovačem)", "elektronické zvonky nejiskřící", "bzučákové zvonky - nejiskřící"]},
+    {id:384, q:"Před tím, než se provede měření impedance poruchové smyčky, je třeba", a:"c", o:["odpojit celou instalaci od zdroje napájení", "vodivě spojit ochranný vodič s nulovým vodičem", "provést zkoušku spojitosti ochranných vodičů"]},
+
+    {id:386, q:"Pro často používané elektrické ruční nářadí je vhodné stanovit místním provozním a bezpečnostním předpisem kratší lhůty mezi opakovanými zkouškami a opakovanými revizemi než uvádí norma.", a:"b", o:["týká se to však pouze nářadí z půjčoven", "týká se to nářadí s využitím více než 250 provozních hodin za rok", "týká se to však pouze nářadí, které se drží oběma rukama"]},
+    
+    {id:399, q:"Pro zásuvky na parkovacích místech pro karavany v kempincích platí, že:", a:"bc", o:["na jeden proudový chránič smí být zapojeno nejvýše 6 zásuvek", "zásuvky musí mít krytí alespoň IP 44 a mít jmenovitý proud minimálně 16 A", "každý zásuvkový vývod musí být chráněn samostatně proudovým chráničem, jehož vybavovací reziduální proud nepřesahuje 30 mA"]},
+
+    {id:407, q:"Označte správné připojení svorek asynchronního motoru při zapojení do trojúhelníku", a:"b", o:["obrázek a) - vodorovné propojky", "obrázek b) - svislé propojky", "obrázek c) - s PEN vodičem"]},
+
+    {id:413, q:"Pro elektrické podlahové vytápění v koupelnách a sprchách mohou být použity pouze topné kabely nebo topné rohože, které mají kovový vodivý oplet, ovinutý pásek nebo obal. Ten musí být připojen", a:"c", o:["pouze k vodivé síti uložené maximálně 2 cm pod podlahou", "pouze k vaně a ke sprchové vaničce, pokud jsou z vodivého materiálu", "k ochrannému vodiči napájecího obvodu"]},
+
+    {id:418, q:"Elektrická svítidla, která se nesmí montovat přímo na hořlavé látky, mají označení", a:"b", o:["symbol F v trojúhelníku", "symbol přeškrtnutého svítidla", "symbol dvojitého čtverce"]},
+    {id:436, q:"Elektrické obvody zabezpečovacích zařízení musí být", a:"b", o:["připojeny na silové obvody", "elektricky odděleny od silových obvodů", "napájeny výhradně z akumulátorů"]},
+
+    {id:441, q:"Holé vodiče elektrických trakčních zařízení provozovaných střídavým jednofázovým proudem jsou označeny těmito barvami:", a:"bc", o:["vodič připojený k trolejovému vedení (napájecí vedení) ................ hnědá", "vodič připojený k trolejovému vedení (napájecí vedení) ................ fialová", "vodič připojený ke kolejovému vedení (odváděcí vedení) .............. žlutá"]},
+
+    {id:493, q:"Na obrázku je značka pro", a:"c", o:["transformátor odolný proti zkratu", "oddělovací ochranný transformátor", "bezpečnostní ochranný transformátor"]},
+
+    {id:494, q:"Na obrázku je značka pro", a:"a", o:["transformátor odolný proti zkratu", "oddělovací ochranný transformátor", "bezpečnostní ochranný transformátor"]},
+
+    {id:502, q:"Určete, které z následujících úkonů jsou z hlediska bezpečnostních předpisů definovány jako obsluha el. zařízení", a:"ab", o:["výměna žárovek v běžných svítidlech", "měření pomocí trvale namontovaných měřicích přístrojů", "výměna nožových pojistek"]},
+
+    {id:513, q:"V zemědělských a zahradnických zařízeních musí být obvody napájející zásuvky se jmenovitým proudem do 32 A chráněny proudovým chráničem se jmenovitým reziduálním vypínacím proudem maximálně", a:"b", o:["50 mA", "30 mA", "100 mA"]}
+];
+
+const area = document.getElementById('questions-area');
+
+quizData.forEach(item => {
+    let html = `<div class="q-block" id="q-${item.id}">
+        <span class="q-text">${item.id}. ${item.q}</span>`;
+        html += `<img src="q${item.id}.png" style="max-width:100%; display:block; margin:15px 0;" onerror="this.style.display='none'">`;
+ 	html += `<ul class="options">`;
+ 	
+ item.o.forEach((text, i) => {
+        const char = String.fromCharCode(97 + i);
+        html += `<li id="li-${item.id}-${char}"><label><input type="checkbox" name="q${item.id}" value="${char}"> ${char}) ${text}</label></li>`;
+    });
+    html += `</ul></div>`;
+    area.innerHTML += html;
+});
+
+function checkAnswers() {
+    let mistakes = 0;
+    
+    // Reset předchozího zvýraznění
+    document.querySelectorAll('li').forEach(li => li.classList.remove('highlight-correct'));
+    
+    quizData.forEach(item => {
+        const selectedEls = document.querySelectorAll(`input[name="q${item.id}"]:checked`);
+        const selected = Array.from(selectedEls).map(el => el.value).sort().join('');
+        const block = document.getElementById(`q-${item.id}`);
+        
+        if(selected === item.a) {
+            block.className = 'q-block correct';
+        } else {
+            block.className = 'q-block wrong';
+            mistakes++;
+            
+            // Zobrazit správné odpovědi žlutě u špatné otázky
+            const correctChars = item.a.split('');
+            correctChars.forEach(char => {
+                document.getElementById(`li-${item.id}-${char}`).classList.add('highlight-correct');
+            });
+        }
+    });
+    
+    const res = document.getElementById('res');
+    const pct = Math.round(((quizData.length - mistakes) / quizData.length) * 100);
+    res.style.display = "block";
+    res.style.background = pct >= 80 ? "#d4edda" : "#f8d7da";
+    res.innerHTML = `VÝSLEDEK: ${pct}% (${quizData.length - mistakes} správně z ${quizData.length})<br><small style="font-size: 0.6em">Chybně zodpovězené otázky mají správné varianty žlutě podbarvené.</small>`;
+    
+}
+</script>
+</body>
+</html>
